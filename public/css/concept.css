@@ -8,6 +8,8 @@
 .cc-back{display:inline-block;margin-bottom:18px;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:500;color:var(--gold-deep);transition:color .3s var(--ease)}
 .cc-back:hover{color:var(--ink)}
 .cc-hero .cc-count{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-deep);margin-top:16px}
+/* Concept không đánh số: nhắc khách chụp màn hình concept mình thích gửi Rosé */
+.cc-hero .cc-shot-hint{margin-top:10px;font-size:13px;color:var(--muted,#7a746c)}
 
 /* ---------- 4 hạng mục ---------- */
 .cc-cats-sec{padding:0 0 110px}
@@ -119,6 +121,7 @@
   .cc-hero-cat p{font-size:14.5px;margin-top:14px}
   .cc-back{margin-bottom:12px}
   .cc-count-hint{display:none}
+  .cc-hero-cat .cc-shot-hint{margin-top:8px;font-size:12.5px}
   .cc-cats-sec{padding-bottom:70px}
   .cc-cats{grid-template-columns:1fr;gap:38px}
   .cc-cat-frame{aspect-ratio:1/1}

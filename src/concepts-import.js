@@ -36,6 +36,30 @@ function ensureConcepts() {
 function ensureBaoGia() {
   importBaoGia();
   addBaoGiaPages();
+  tidyKho2027();
+}
+
+/* Một lần (marker kho_2027_v1), anh Thắng chốt 09/12/2026:
+   - Kho báo giá sang năm 2027: đổi đuôi địa chỉ hạng mục …-2026 thành …-2027 (link cũ tự chuyển, xem src/routes/public.js).
+   - Thứ tự hạng mục concept: Studio → Ngoại cảnh → Áo dài → Editorial (dùng lại các số thứ tự đang có,
+     hạng mục khác không bị đụng). Sau này kéo thả trong admin vẫn đổi được như thường. */
+const CONCEPT_ORDER = ['studio-phim-truong', 'ngoai-canh', 'ao-dai', 'editorial-tap-chi'];
+function tidyKho2027() {
+  const { all, get, run, setting, setSetting } = require('./db');
+  if (setting('kho_2027_v1')) return;
+  try {
+    for (const a of all("SELECT id, slug FROM albums WHERE category = 'baogia' AND slug LIKE '%-2026'")) {
+      const slug = a.slug.replace(/-2026$/, '-2027');
+      if (!get('SELECT 1 FROM albums WHERE slug = ?', slug)) run('UPDATE albums SET slug = ? WHERE id = ?', slug, a.id);
+    }
+    const rows = CONCEPT_ORDER.map(s => get("SELECT id, sort_order FROM albums WHERE slug = ? AND category = 'concept'", s)).filter(Boolean);
+    const slots = rows.map(r => r.sort_order).sort((x, y) => x - y);
+    rows.forEach((r, i) => run('UPDATE albums SET sort_order = ? WHERE id = ?', slots[i], r.id));
+    setSetting('kho_2027_v1', '1');
+    console.log('[init] Kho 2027: đổi địa chỉ báo giá + thứ tự hạng mục concept');
+  } catch (e) {
+    console.error('[init] Lỗi cập nhật kho 2027:', e.message);
+  }
 }
 
 function importBaoGia() {
@@ -64,7 +88,7 @@ function importBaoGia() {
 
 /* Trang báo giá bổ sung sau đợt nhập đầu (VD 'Bổ sung & in ấn' vào Dịch vụ khác): thêm vào CUỐI hạng mục
    đã có, chỉ trang chưa có (so theo file), một lần (marker baogia_pages_v2). Không đụng thứ tự / ảnh đã sửa trong admin. */
-const OLD_DESC = { 'dich-vu-khac-2026': 'Gói đồng hành và chụp ảnh gia đình.' };
+const OLD_DESC = { 'dich-vu-khac-2027': 'Gói đồng hành và chụp ảnh gia đình.' };
 function addBaoGiaPages() {
   const { get, run, setting, setSetting } = require('./db');
   if (setting('baogia_pages_v2')) return;
