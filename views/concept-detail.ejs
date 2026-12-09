@@ -17,6 +17,7 @@
     <h1><%= album.name %></h1>
     <% if (album.desc) { %><p><%= album.desc %></p><% } %>
     <p class="cc-count"><%= images.length %> <%= kho.unit %><span class="cc-count-hint"> · chạm vào để xem ảnh lớn</span></p>
+    <% if (kho.shotHint) { %><p class="cc-shot-hint"><%= kho.shotHint %></p><% } %>
   </div>
 </section>
 
@@ -37,16 +38,17 @@
   <div class="wrap-wide">
     <!-- Lưới so le theo tỉ lệ thật của từng ảnh (không cắt ảnh). JS xếp ô vào cột thấp nhất,
          giữ thứ tự kéo thả: các ảnh đầu nằm trên cùng. Không JS thì CSS columns vẫn hiển thị đủ. -->
-    <div class="cc-gal" id="ccGal" data-name="<%= album.name %>" data-zalo="<%= (s.zalo || '').replace(/\D/g, '') %>">
+    <div class="cc-gal" id="ccGal" data-name="<%= album.name %>" data-named="<%= kho.cat === 'concept' ? '' : '1' %>" data-zalo="<%= (s.zalo || '').replace(/\D/g, '') %>">
       <% images.forEach((im, i) => { const w = im.w || 1, h = im.h || 1;
-           /* Concept đánh số; báo giá dùng tên in trên trang (Package 1, Combo VIP 2...) */
-           const label = kho.cat === 'concept' ? 'Concept ' + (i + 1) : (im.alt || (kho.item + ' ' + (i + 1))); %>
+           /* Concept KHÔNG có tên/số (anh Thắng chốt 09/12/2026): khách chụp màn hình gửi Rosé, ekip không phải nhớ
+              "concept 60". Báo giá vẫn dùng tên in trên trang (Package 1, Combo VIP 2...) */
+           const label = kho.cat === 'concept' ? '' : (im.alt || (kho.item + ' ' + (i + 1))); %>
       <a class="cc-it" href="<%= im.file %>" data-i="<%= i %>" data-w="<%= w %>" data-h="<%= h %>" data-label="<%= label %>"<% if (im.sizes) { %> data-sizes="<%= im.sizes %>"<% } %> style="aspect-ratio:<%= w %>/<%= h %>">
         <img src="<%= im.thumb || im.file %>"
           <% const ss = srcsetFor(im); if (ss) { %>srcset="<%= ss %>" sizes="(max-width:680px) calc(50vw - 9px), (max-width:1035px) calc(50vw - 34px), (max-width:1335px) calc(33.3vw - 27px), (max-width:2295px) calc(25vw - 23px), calc(20vw - 21px)"<% } %>
           width="<%= w %>" height="<%= h %>"
-          alt="<%= album.name %> · <%= label %>" loading="<%= i < 3 ? 'eager' : 'lazy' %>"<%- i === 0 ? ' fetchpriority="high"' : '' %> decoding="async" />
-        <span class="cc-it-n" aria-hidden="true"><%= label %></span>
+          alt="<%= album.name %><%= label ? ' · ' + label : '' %>" loading="<%= i < 3 ? 'eager' : 'lazy' %>"<%- i === 0 ? ' fetchpriority="high"' : '' %> decoding="async" />
+        <% if (label) { %><span class="cc-it-n" aria-hidden="true"><%= label %></span><% } %>
       </a>
       <% }) %>
     </div>

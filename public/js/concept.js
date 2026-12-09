@@ -8,6 +8,8 @@
   if (!items.length) return;
   const albumName = gal.dataset.name || '';
   const zalo = gal.dataset.zalo || '';
+  /* Báo giá có tên từng trang; concept thì không tên, không số (khách chụp màn hình gửi Rosé) */
+  const named = gal.dataset.named === '1';
   const touch = window.matchMedia('(hover:none)').matches;
   let isOpen = false;
 
@@ -93,7 +95,8 @@
     '<button type="button" class="cl-btn cl-nav cl-prev" aria-label="Concept trước">&lsaquo;</button>' +
     '<button type="button" class="cl-btn cl-nav cl-next" aria-label="Concept sau">&rsaquo;</button>' +
     '<div class="cl-bottom"><span class="cl-hint"></span>' +
-    (zalo ? '<a class="cl-zalo" href="https://zalo.me/' + zalo + '" target="_blank" rel="noopener">Nhắn Rosé về <span class="cl-zalo-cat"></span><span class="cl-zalo-n"></span></a>' : '') +
+    (zalo ? '<a class="cl-zalo" href="https://zalo.me/' + zalo + '" target="_blank" rel="noopener">' +
+      (named ? 'Nhắn Rosé về <span class="cl-zalo-cat"></span><span class="cl-zalo-n"></span>' : 'Gửi Rosé qua Zalo') + '</a>' : '') +
     '</div>';
   document.body.appendChild(cl);
   const stage = cl.querySelector('.cl-stage');
@@ -102,14 +105,16 @@
   const closeBtn = cl.querySelector('.cl-close');
   const hintEl = cl.querySelector('.cl-hint');
   const zaloBtn = cl.querySelector('.cl-zalo');
-  cl.querySelector('.cl-title-cat').textContent = albumName + ' · ';
-  if (zaloBtn) zaloBtn.querySelector('.cl-zalo-cat').textContent = albumName + ' · ';
-  const HINT = touch ? 'Vuốt để xem tiếp · chạm ảnh để phóng to' : 'Bấm vào ảnh để phóng to';
+  cl.querySelector('.cl-title-cat').textContent = named ? albumName + ' · ' : albumName;
+  if (zaloBtn && named) zaloBtn.querySelector('.cl-zalo-cat').textContent = albumName + ' · ';
+  const HINT = named
+    ? (touch ? 'Vuốt để xem tiếp · chạm ảnh để phóng to' : 'Bấm vào ảnh để phóng to')
+    : 'Thích concept nào, chụp màn hình gửi Rosé qua Zalo';
   const total = items.length;
   const fullOf = i => items[i].getAttribute('href');
   const wrapIdx = i => (i + total) % total;
-  /* Tên từng ảnh: concept đánh số, báo giá theo tên gói in trên trang (data-label) */
-  const labelOf = i => items[i].dataset.label || ('Concept ' + (i + 1));
+  /* Tên từng ảnh: báo giá theo tên gói in trên trang (data-label); concept để trống */
+  const labelOf = i => items[i].dataset.label || '';
   /* Cỡ vừa đủ nét cho khung xem: bề ngang hiển thị × mật độ điểm ảnh của màn hình.
      Có sẵn các cỡ trung gian (data-sizes, src/image-variants.js) thì không tải bản 1600px khi chưa cần */
   const fitSrc = i => {
@@ -159,11 +164,12 @@
     /* Hiện ngay bản đang có trong lưới, bản vừa đủ nét tải xong thì thay vào */
     const placeholder = (grid && (grid.currentSrc || grid.src)) || target;
     img.src = placeholder;
-    img.alt = albumName + ' · ' + labelOf(cur);
+    img.alt = albumName + (labelOf(cur) ? ' · ' + labelOf(cur) : '');
     if (placeholder !== target && placeholder.split('?')[0].slice(-fullOf(cur).length) !== fullOf(cur)) swapTo(target);
-    countEl.textContent = (cur + 1) + ' / ' + total;
+    /* Concept không hiện số thứ tự (khách hay gọi "concept 60", ekip khó nhớ) */
+    countEl.textContent = named ? (cur + 1) + ' / ' + total : '';
     cl.querySelector('.cl-title-n').textContent = labelOf(cur);
-    if (zaloBtn) zaloBtn.querySelector('.cl-zalo-n').textContent = labelOf(cur);
+    if (zaloBtn && named) zaloBtn.querySelector('.cl-zalo-n').textContent = labelOf(cur);
     hintEl.textContent = HINT;
     [cur + 1, cur - 1].forEach(j => { new Image().src = fitSrc(wrapIdx(j)); });
     if (isOpen) history.replaceState(history.state, '', '#concept-' + (cur + 1));
@@ -220,9 +226,11 @@
   cl.querySelector('.cl-prev').addEventListener('click', () => show(cur - 1));
   cl.querySelector('.cl-next').addEventListener('click', () => show(cur + 1));
 
-  /* Nhắn Zalo: chép sẵn tên hạng mục + số concept + link để khách dán vào tin nhắn (số concept lặp lại giữa các hạng mục) */
+  /* Nhắn Zalo. Báo giá: chép sẵn tên hạng mục + tên gói + link để khách dán vào tin nhắn.
+     Concept: chỉ mở Zalo, khách gửi kèm ảnh chụp màn hình */
   if (zaloBtn) zaloBtn.addEventListener('click', () => {
     if (window.roseTrack) window.roseTrack('zalo');
+    if (!named) return;
     const label = albumName + ' · ' + labelOf(cur);
     const text = 'Rosé ơi, mình thích ' + label + ': ' + location.origin + location.pathname + '#concept-' + (cur + 1);
     if (navigator.clipboard && window.isSecureContext) {

@@ -51,14 +51,16 @@ const KHO = {
     title: 'Concept chụp ảnh cưới',
     desc: 'Kho concept chụp ảnh cưới tại Rosé Wedding: studio phim trường, editorial tạp chí, áo dài, ngoại cảnh.',
     intro: (n, t) => `${n} hạng mục, ${t} concept chụp thật cho khách tại Rosé. Chọn một hạng mục để xem toàn bộ concept, chạm vào từng concept để xem ảnh lớn.`,
+    /* Concept không đánh số (khách gọi "concept 60" ekip khó nhớ): khách chụp màn hình gửi Rosé */
+    shotHint: 'Thích concept nào, hai bạn chụp màn hình gửi Rosé qua Zalo nhé.',
     ask: 'Thích concept nào?', askEm: 'nào?',
-    cta: 'Gửi Rosé concept hai bạn ưng ý, chúng tôi tư vấn chi tiết và giữ lịch cho riêng hai bạn, hoàn toàn miễn phí.'
+    cta: 'Chụp màn hình concept hai bạn ưng ý gửi Rosé, chúng tôi tư vấn chi tiết và giữ lịch cho riêng hai bạn, hoàn toàn miễn phí.'
   },
   baogia: {
     cat: 'baogia', base: '/bao-gia', page: 'bao-gia', unit: 'gói', item: 'Báo giá',
-    eyebrow: 'Rosé Wedding x JA Studio · 2026', headA: 'Báo giá ', headEm: 'chi tiết', headB: ' 2026',
-    title: 'Báo giá chụp ảnh cưới 2026',
-    desc: 'Báo giá chi tiết 2026 của Rosé Wedding x JA Studio: pre-wedding, combo trọn gói, phóng sự cưới, dịch vụ khác.',
+    eyebrow: 'Rosé Wedding x JA Studio · 2027', headA: 'Báo giá ', headEm: 'chi tiết', headB: ' 2027',
+    title: 'Báo giá chụp ảnh cưới 2027',
+    desc: 'Báo giá chi tiết 2027 của Rosé Wedding x JA Studio: pre-wedding, combo trọn gói, phóng sự cưới, dịch vụ khác.',
     intro: (n, t) => `${n} hạng mục, ${t} gói dịch vụ. Chọn hạng mục để xem từng gói, chạm vào trang báo giá để xem lớn và phóng to đọc rõ quyền lợi.`,
     ask: 'Phân vân gói nào?', askEm: 'nào?',
     cta: 'Gửi Rosé tên gói hai bạn quan tâm, chúng tôi tư vấn chi tiết và báo ưu đãi tháng này cho riêng hai bạn.'
@@ -81,7 +83,14 @@ for (const k of Object.values(KHO)) {
 
   router.get(k.base + '/:slug', (req, res, next) => {
     const album = get('SELECT * FROM albums WHERE slug = ? AND visible = 1 AND category = ?', req.params.slug, k.cat);
-    if (!album) return next();
+    if (!album) {
+      /* Link báo giá cũ đã gửi khách (…-2026) về đúng hạng mục mới (…-2027), đổi tên ở src/concepts-import.js */
+      const m = /^(.+)-2026$/.exec(req.params.slug);
+      if (m && get('SELECT 1 FROM albums WHERE slug = ? AND visible = 1 AND category = ?', m[1] + '-2027', k.cat)) {
+        return res.redirect(301, k.base + '/' + m[1] + '-2027');
+      }
+      return next();
+    }
     const images = all('SELECT * FROM images WHERE album_id = ? ORDER BY sort_order', album.id);
     const categories = khoCategories(k);
     /* Hạng mục kế tiếp (vòng lại đầu) để khách xem tiếp không phải quay về trang chính */

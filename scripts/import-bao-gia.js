@@ -17,7 +17,7 @@ const MANIFEST = path.join(__dirname, 'bao-gia-manifest.json');
 /* Tên từng trang lấy theo tiêu đề in trên trang báo giá */
 const CATS = [
   {
-    slug: 'pre-wedding-2026', name: 'Pre-wedding', desc: 'Các gói chụp ảnh cưới tại studio, phim trường và ngoại cảnh, kèm lưu ý khi đặt lịch.',
+    slug: 'pre-wedding-2027', name: 'Pre-wedding', desc: 'Các gói chụp ảnh cưới tại studio, phim trường và ngoại cảnh, kèm lưu ý khi đặt lịch.',
     files: [
       ['1.PRE-WEDDING/1.studio.jpg', 'Package 1'], ['1.PRE-WEDDING/2.Gói 2.jpg', 'Package 2'],
       ['1.PRE-WEDDING/3.Gói 3.jpg', 'Package 3'], ['1.PRE-WEDDING/4.Gói 4.jpg', 'Package 4'],
@@ -30,7 +30,7 @@ const CATS = [
     ]
   },
   {
-    slug: 'combo-tron-goi-2026', name: 'Combo trọn gói', desc: 'Chụp ảnh cưới, phóng sự ngày cưới, váy cưới và trang điểm trong một gói, tiết kiệm hơn đặt lẻ.',
+    slug: 'combo-tron-goi-2027', name: 'Combo trọn gói', desc: 'Chụp ảnh cưới, phóng sự ngày cưới, váy cưới và trang điểm trong một gói, tiết kiệm hơn đặt lẻ.',
     files: [
       ['2.COMBO TRỌN GÓI/1.cb1.jpg', 'Combo 1'], ['2.COMBO TRỌN GÓI/2.cb2.jpg', 'Combo 2'],
       ['2.COMBO TRỌN GÓI/3. cb3.jpg', 'Combo 3'], ['2.COMBO TRỌN GÓI/4.cb4.jpg', 'Combo 4'],
@@ -41,7 +41,7 @@ const CATS = [
     ]
   },
   {
-    slug: 'phong-su-cuoi-2026', name: 'Phóng sự cưới', desc: 'Chụp và quay phóng sự lễ ăn hỏi, ngày cưới cùng JA Studio.',
+    slug: 'phong-su-cuoi-2027', name: 'Phóng sự cưới', desc: 'Chụp và quay phóng sự lễ ăn hỏi, ngày cưới cùng JA Studio.',
     files: [
       ['3.PHÓNG SỰ CƯỚI/1. Psc Photo.jpg', 'Phóng sự Photo'], ['3.PHÓNG SỰ CƯỚI/2. Psc video.jpg', 'Phóng sự Video'],
       ['3.PHÓNG SỰ CƯỚI/3.psc vip 1.jpg', 'Phóng sự VIP 1'], ['3.PHÓNG SỰ CƯỚI/4. PSC vip2.jpg', 'Phóng sự VIP 2'],
@@ -50,7 +50,7 @@ const CATS = [
     ]
   },
   {
-    slug: 'dich-vu-khac-2026', name: 'Dịch vụ khác', desc: 'Gói đồng hành, chụp ảnh gia đình, dịch vụ bổ sung và in ấn ảnh, album.',
+    slug: 'dich-vu-khac-2027', name: 'Dịch vụ khác', desc: 'Gói đồng hành, chụp ảnh gia đình, dịch vụ bổ sung và in ấn ảnh, album.',
     files: [
       ['Dịch vụ khác/dh 1.jpg', 'Đồng hành 1'], ['Dịch vụ khác/dh2..jpg', 'Đồng hành 2'],
       ['Dịch vụ khác/fam1 copy.jpg', 'Family 1'], ['Dịch vụ khác/fam2 copy.jpg', 'Family 2'],
