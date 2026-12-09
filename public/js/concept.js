@@ -7,7 +7,9 @@
   const items = [].slice.call(gal.querySelectorAll('.cc-it'));
   if (!items.length) return;
   const albumName = gal.dataset.name || '';
-  const zalo = gal.dataset.zalo || '';
+  /* Kênh nhắn tin cho khách: Zalo nếu có, không thì fanpage Messenger (views/concept-detail.ejs) */
+  const chat = gal.dataset.chat || '';
+  const chatName = gal.dataset.chatName || 'Messenger';
   /* Báo giá có tên từng trang; concept thì không tên, không số (khách chụp màn hình gửi Rosé) */
   const named = gal.dataset.named === '1';
   const touch = window.matchMedia('(hover:none)').matches;
@@ -95,8 +97,8 @@
     '<button type="button" class="cl-btn cl-nav cl-prev" aria-label="Concept trước">&lsaquo;</button>' +
     '<button type="button" class="cl-btn cl-nav cl-next" aria-label="Concept sau">&rsaquo;</button>' +
     '<div class="cl-bottom"><span class="cl-hint"></span>' +
-    (zalo ? '<a class="cl-zalo" href="https://zalo.me/' + zalo + '" target="_blank" rel="noopener">' +
-      (named ? 'Nhắn Rosé về <span class="cl-zalo-cat"></span><span class="cl-zalo-n"></span>' : 'Gửi Rosé qua Zalo') + '</a>' : '') +
+    (chat ? '<a class="cl-zalo" href="' + chat + '" target="_blank" rel="noopener">' +
+      (named ? 'Nhắn Rosé về <span class="cl-zalo-cat"></span><span class="cl-zalo-n"></span>' : 'Gửi Rosé qua ' + chatName) + '</a>' : '') +
     '</div>';
   document.body.appendChild(cl);
   const stage = cl.querySelector('.cl-stage');
@@ -109,7 +111,7 @@
   if (zaloBtn && named) zaloBtn.querySelector('.cl-zalo-cat').textContent = albumName + ' · ';
   const HINT = named
     ? (touch ? 'Vuốt để xem tiếp · chạm ảnh để phóng to' : 'Bấm vào ảnh để phóng to')
-    : 'Thích concept nào, chụp màn hình gửi Rosé qua Zalo';
+    : 'Thích concept nào, chụp màn hình gửi Rosé qua ' + chatName;
   const total = items.length;
   const fullOf = i => items[i].getAttribute('href');
   const wrapIdx = i => (i + total) % total;
@@ -226,16 +228,16 @@
   cl.querySelector('.cl-prev').addEventListener('click', () => show(cur - 1));
   cl.querySelector('.cl-next').addEventListener('click', () => show(cur + 1));
 
-  /* Nhắn Zalo. Báo giá: chép sẵn tên hạng mục + tên gói + link để khách dán vào tin nhắn.
-     Concept: chỉ mở Zalo, khách gửi kèm ảnh chụp màn hình */
+  /* Nhắn Rosé (Zalo hoặc Messenger). Báo giá: chép sẵn tên hạng mục + tên gói + link để khách dán vào tin nhắn.
+     Concept: chỉ mở khung chat, khách gửi kèm ảnh chụp màn hình */
   if (zaloBtn) zaloBtn.addEventListener('click', () => {
-    if (window.roseTrack) window.roseTrack('zalo');
+    if (window.roseTrack) window.roseTrack(gal.dataset.chatTrack || 'messenger');
     if (!named) return;
     const label = albumName + ' · ' + labelOf(cur);
     const text = 'Rosé ơi, mình thích ' + label + ': ' + location.origin + location.pathname + '#concept-' + (cur + 1);
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(() => {
-        hintEl.textContent = 'Đã chép “' + label + '”, dán vào Zalo để gửi Rosé';
+        hintEl.textContent = 'Đã chép “' + label + '”, dán vào ' + chatName + ' để gửi Rosé';
       }, () => {});
     }
   });

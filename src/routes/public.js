@@ -6,7 +6,11 @@ const router = express.Router();
 
 /* Dữ liệu dùng chung cho mọi trang */
 function base() {
-  return { s: allSettings() };
+  const s = allSettings();
+  /* TẠM ẨN Zalo trên trang khách (09/12/2026): số Zalo trong cài đặt là Zalo cá nhân anh Thắng,
+     khách nhắn qua fanpage (Messenger). Muốn hiện lại nút Zalo: xoá dòng dưới. */
+  s.zalo = '';
+  return { s };
 }
 const coverOf = albumId =>
   get('SELECT file, thumb, pos, w, sizes FROM images WHERE album_id = ? ORDER BY is_cover DESC, sort_order LIMIT 1', albumId) || {};
@@ -52,7 +56,7 @@ const KHO = {
     desc: 'Kho concept chụp ảnh cưới tại Rosé Wedding: studio phim trường, editorial tạp chí, áo dài, ngoại cảnh.',
     intro: (n, t) => `${n} hạng mục, ${t} concept chụp thật cho khách tại Rosé. Chọn một hạng mục để xem toàn bộ concept, chạm vào từng concept để xem ảnh lớn.`,
     /* Concept không đánh số (khách gọi "concept 60" ekip khó nhớ): khách chụp màn hình gửi Rosé */
-    shotHint: 'Thích concept nào, hai bạn chụp màn hình gửi Rosé qua Zalo nhé.',
+    shotHint: 'Thích concept nào, hai bạn chụp màn hình gửi fanpage Rosé qua Messenger nhé.',
     ask: 'Thích concept nào?', askEm: 'nào?',
     cta: 'Chụp màn hình concept hai bạn ưng ý gửi Rosé, chúng tôi tư vấn chi tiết và giữ lịch cho riêng hai bạn, hoàn toàn miễn phí.'
   },
